@@ -49,9 +49,11 @@ export function compact(liffId) {
 <!--/line-cta-->`;
 }
 
-export function apply(html, rel, liffId) {
+export function apply(html, rel, liffId, review = false) {
   let out = html.replace(MARK, "\n");
   if (!liffId || NO_CTA.test(rel) || !out.includes("</main>")) return out;
+  // AdSense の審査中（tools/affiliate/programs.json の reviewMode）は、TOPの小さな案内だけにする
+  if (review && rel !== "index.html") return out;
   const b = rel === "index.html" ? compact(liffId) : block(liffId, rel.split("/").length - 1);
   return out.replace("\n</main>", "\n" + b + "\n</main>");
 }
@@ -67,11 +69,13 @@ function walk(dir, root, out = []) {
 export function run(root = ROOT) {
   const config = JSON.parse(fs.readFileSync(path.join(root, "site.config.json"), "utf8"));
   const liffId = String(config.liffId || "").trim();
+  let review = false;
+  try { review = JSON.parse(fs.readFileSync(path.join(root, "tools/affiliate/programs.json"), "utf8")).reviewMode === true; } catch {}
   let changed = 0;
   for (const rel of walk(root, root)) {
     const file = path.join(root, rel);
     const before = fs.readFileSync(file, "utf8");
-    const after = apply(before, rel, liffId);
+    const after = apply(before, rel, liffId, review);
     if (after !== before) { fs.writeFileSync(file, after); changed++; }
   }
   return { liffId, changed };

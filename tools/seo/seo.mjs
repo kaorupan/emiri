@@ -109,7 +109,7 @@ export function fitDesc(text) {
 const unescAttr = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 // 型から大量に作った、そのページだけの文章が少ないページも、検索に出さず広告コードも置かない（AdSense「有用性の低いコンテンツ」対策。ページは残す）
-export const QUALITY_NOINDEX = /^(tanjobi\/\d\d-\d\d|unsei\/\d{4}-\d\d-\d\d|kensaku|wannyan\/(?!aisho\/)[^/]+|kippoui\/\d{4}|seimei\/kakusu\/\d+|powerstone\/[^/]+)\//;
+export const QUALITY_NOINDEX = /^(tanjobi\/\d\d-\d\d|unsei\/\d{4}-\d\d-\d\d|kensaku|gamble|wannyan\/(?!aisho\/)[^/]+|kippoui\/\d{4}|seimei\/kakusu\/\d+|powerstone\/[^/]+)\//;
 
 // 1ページ分の <head> を整える（運勢の生成でも同じ関数を通す）
 export function applyHead(html, config, rel) {
