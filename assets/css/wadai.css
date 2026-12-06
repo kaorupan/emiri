@@ -1,0 +1,10 @@
+/* 話題の人の運勢 */
+.wd-headline { font-size: 20px; font-weight: 700; color: var(--gold); margin: 8px 0; }
+.wd-small { font-size: 13px; color: var(--muted); }
+.wd-note { font-size: 12px; color: var(--muted); margin: 20px 0 8px; }
+.wd-links { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.wd-links .btn { display: block; text-align: center; }
+.wd-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.wd-list a { display: block; padding: 12px 14px; border-radius: 12px; background: #0d0914; border: 1px solid #382943; color: var(--text); text-decoration: none; }
+.wd-list a:hover, .wd-list a:focus-visible { border-color: var(--gold); color: var(--gold); }
+.wd-list small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }

@@ -380,6 +380,18 @@
    "emoji": "💎",
    "name": "金運のパワーストーン",
    "lead": "豊かさを後押しする石"
+  },
+  "wadai": {
+   "name": "話題の人の運勢",
+   "emoji": "🌟",
+   "catch": "いま話題の人の1年を、九星気学と数秘術で占う",
+   "lead": "話題の人の1年の運勢を、九星気学と数秘術で",
+   "related": [
+    "kyusei",
+    "suhijutsu",
+    "tanjobi",
+    "kippoui"
+   ]
   }
  },
  "noRelated": [
