@@ -35,8 +35,23 @@ const r = daily.calculateDaily({ year: Y, month: M, day: D });
 const v = text.buildDaily(r);
 const zod = v.zodiac;
 const stars = r.kyusei.map((k) => ({ rank: k.rank, name: KD.STARS[k.star].name }));
+const zodTag = tag(zod[0].name), starTag = tag(stars[0].name);
 const dayUrl = `${BASE}/unsei/${iso}/`;
 const dateLabel = `${M}月${D}日（${WD}）`;
+const dayNo = Math.floor(Date.UTC(Y, M - 1, D) / 86400000);
+
+// ---- ハッシュタグ（毎日入れ替える） ----
+// 日付から決まる順番でシャッフルするので、同じ日なら何度作っても同じ、日が変われば変わる。
+const POOL = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/sns/hashtags.json"), "utf8")).pool;
+function rng(seed) { return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const shuffled = (() => { const a = POOL.slice(), r = rng(dayNo); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; })();
+const used = new Set();
+function pickTags(n, exclude = []) {
+  const ex = new Set(exclude.map((t) => t.replace(/^#/, "")));
+  const out = [];
+  for (const t of shuffled) { if (out.length >= n) break; if (ex.has(t) || used.has(t)) continue; out.push(t); used.add(t); }
+  return out.map(tag);
+}
 
 // ---- 今日の運勢 ----
 const x = [
@@ -47,7 +62,7 @@ const x = [
   `あなたの星座は何位？`,
   `▶全順位とアドバイス`,
   dayUrl,
-  `#今日の運勢 #星座占い #占い`
+  ["#今日の運勢", zodTag, ...pickTags(2, ["今日の運勢", zod[0].name])].join(" ")
 ].join("\n");
 
 const threads = [
@@ -59,7 +74,9 @@ const threads = [
   ``,
   `九星気学の1位は${stars[0].name}✨`,
   `アドバイスと九星の全順位はこちら👇`,
-  dayUrl
+  dayUrl,
+  ``,
+  pickTags(1)[0]
 ].join("\n");
 
 const insta = [
@@ -75,7 +92,7 @@ const insta = [
   `全星座のアドバイスは、プロフィールのリンク「えみり」から🔮`,
   `※占いは楽しみのひとつとしてどうぞ`,
   ``,
-  ["#今日の運勢", "#星座占い", "#12星座", "#占い", "#無料占い", "#運勢", "#星占い", tag(zod[0].name)].join(" ")
+  ["#今日の運勢", "#星座占い", "#占い", `#${M}月${D}日の運勢`, zodTag, starTag, ...pickTags(6, ["今日の運勢", "星座占い", "占い"])].join(" ")
 ].join("\n");
 
 const pin = {
@@ -85,10 +102,9 @@ const pin = {
 };
 
 // ---- 宣伝（日付で順番に） ----
-const dayNo = Math.floor(Date.UTC(Y, M - 1, D) / 86400000);
 const p = promo[dayNo % promo.length];
 const pUrl = `${BASE}/${p.path}`;
-const promoX = [p.hook, ``, p.body, `無料・登録なしで占えます🌙`, ``, pUrl, [...p.tags.map(tag), "#無料占い"].join(" ")].join("\n");
+const promoX = [p.hook, ``, p.body, `無料・登録なしで占えます🌙`, ``, pUrl, [...p.tags.map(tag), ...pickTags(1, p.tags)].join(" ")].join("\n");
 const promoThreads = [p.hook, ``, p.body, ``, `えみりなら、無料・登録なしで占えます🌙`, pUrl].join("\n");
 
 // X は全角を2文字として280まで（URLは23文字）
