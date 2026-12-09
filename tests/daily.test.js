@@ -99,6 +99,24 @@ test("ランキング：九星は1〜9位、12星座は1〜12位が重複なく�
   }
 });
 
+test("12星座：2026-12-10からは角度で決めるので、同じ上位3つが翌日も続くことはほとんどない（過去の日は当時のまま）", () => {
+  // 変更前の日は、ハウスの順位どおり（公開済みのページを変えない）
+  const old = calc(2026, 12, 9);
+  assert.equal(old.zodiac[0].method, "house");
+  assert.deepEqual(old.zodiac.slice(0, 3).map((z) => z.house), [5, 11, 1]);
+  assert.equal(calc(2026, 12, 10).zodiac[0].method, "angle");
+  let same3 = 0, prev = null;
+  for (let i = 0; i < 365; i++) {
+    const d = daily.addDays({ year: 2027, month: 1, day: 1 }, i);
+    const z = calc(d.year, d.month, d.day).zodiac;
+    assert.deepEqual(z.map((x) => x.rank), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    const t3 = z.slice(0, 3).map((x) => x.sign).join();
+    if (t3 === prev) same3++;
+    prev = t3;
+  }
+  assert.ok(same3 <= 15, `上位3つが前日と同じ日が多すぎます（${same3}日）`);
+});
+
 test("日盤の宮：五黄が中宮の盤は、六白＝乾・一白＝坎・四緑＝巽（定位盤）", () => {
   assert.equal(daily.palaceOf(6, 5), "ken");
   assert.equal(daily.palaceOf(1, 5), "kan");

@@ -68,6 +68,9 @@
   };
 
   // 月が通るハウス（その星座から数えて何番目）の読み
+  // 曜日の星（0日曜〜6土曜）
+  var PLANET = ["太陽", "月", "火星", "水星", "木星", "金星", "土星"];
+
   var HOUSE = {
     1: { keyword: "自分らしさ", text: "月があなたの星座に入り、気持ちが前向きになりやすい日。自分のしたいことに素直になると、運が動きます。",
       advice: "身だしなみや髪型を少し変えると、気分も上がりそう。" },
@@ -227,9 +230,11 @@
 
     var zodiac = r.zodiac.map(function (z) {
       var h = HOUSE[z.house];
+      var wd = "日月火水木金土"[r.date.weekday];
       return {
         rank: z.rank, id: daily.SIGNS[z.sign].id, name: signName(z.sign), house: z.house, keyword: h.keyword,
-        text: h.text, advice: h.advice
+        text: h.text + (z.rulerDay ? "さらに今日は、" + signName(z.sign) + "の守護星・" + PLANET[r.date.weekday] + "の" + wd + "曜日。いつもより自分の力を出しやすい日です。" : ""),
+        advice: h.advice, rulerDay: !!z.rulerDay
       };
     });
 
@@ -289,6 +294,7 @@
       events: events,
       kyusei: kyusei,
       zodiac: zodiac,
+      zodiacMethod: r.zodiac[0].method,
       birthday: {
         title: r.date.month + "月" + r.date.day + "日生まれの人",
         sign: signsText,

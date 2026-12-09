@@ -16,7 +16,14 @@
  *      宮の順位は RANKED_PALACES（巽・乾・震・兌・離・坤・艮・坎・中宮の順）。宮の意味づけは伝統的な象意、順位はえみりの読み方。
  *      あわせて、日の九星と本命星の五行の関係（比和・相生・相剋）を flow として返す（順位には使わない）。
  *   5. 12星座のランキング：日本時間の正午の月の位置（星座）が、各星座から数えて何番目のハウスにあるかで決める（ソーラーハウス）。
- *      ハウスの順位は RANKED_HOUSES（5・11・1・10・9・3・7・2・6・4・8・12の順）。順位はえみりの読み方。
+ *      ■ 2026-12-10 から（ANGLE_FROM）：次の3つの点数の合計で順位を決める（月が同じ星座に2〜3日とどまっても、毎日順位が入れ替わるように）。
+ *        ① ハウスの点：RANKED_HOUSES の並び（上ほど高い）を0〜1にしたもの。
+ *        ② 角度の点（×0.5）：正午の月の黄経と各星座の中央（15°）との角度。合・六分・三分は吉、矩・衝は凶として、
+ *           角度の近さに応じて点数を付ける（ガウス型、σ＝ZODIAC_ORB度）。月がこれから正確な角度へ近づく（アプライ）ほうを重く見る。月は1日に約13°動く。
+ *        ③ 守護星の曜日（＋0.7）：その日の曜日の星（日＝太陽・月＝月・火＝火星・水＝水星・木＝木星・金＝金星・土＝土星）が守護星の星座。
+ *        文章（キーワード）はハウスで読む。③の星座には、守護星の日である旨を添える（daily-text.js）。
+ *      ■ 2026-12-09 まで：ハウスの順位 RANKED_HOUSES（5・11・1・10・9・3・7・2・6・4・8・12の順）だけで決めていた
+ *        （月が同じ星座にいる間は同じ順位が続くため変更。公開済みの過去の日のページは当時の順位のまま）。順位はえみりの読み方。
  *      月はおよそ2日半で星座を移るため、その日のうちに次の星座へ移る時刻も返す。
  *   7. 暦の吉日（選日）：節月（その月の節入りの日から次の節入りの前日まで。節入り当日は新しい月）と日の干支から求める。
  *      一粒万倍日：節月ごとの十二支（寅月＝丑・午、卯月＝酉・寅、辰月＝子・卯、巳月＝卯・辰、午月＝巳・午、未月＝酉・午、
@@ -56,6 +63,26 @@
   var FLIGHT_ORDER = ["center", "ken", "da", "gon", "ri", "kan", "kon", "shin", "son"];
   var RANKED_PALACES = ["son", "ken", "shin", "da", "ri", "kon", "gon", "kan", "center"];
   var RANKED_HOUSES = [5, 11, 1, 10, 9, 3, 7, 2, 6, 4, 8, 12];
+  // 角度で順位を決める方式を使い始める日（日本時間）
+  var ANGLE_FROM = { year: 2026, month: 12, day: 10 };
+  // 角度（月から見た、その星座の中央までの進行方向の角度）ごとの重み。正＝吉、負＝凶
+  var ZODIAC_ASPECTS = [[0, 0.8], [60, 0.7], [90, -0.5], [120, 1], [180, -0.4], [240, 1], [270, -0.5], [300, 0.7], [360, 0.8]];
+  var ZODIAC_ORB = 10;
+  var SEPARATING = 0.55;
+  var ANGLE_WEIGHT = 0.5;
+  var RULER_BONUS = 0.7;
+  // 各星座の守護星（伝統的な7天体）。0太陽 1月 2火星 3水星 4木星 5金星 6土星（＝曜日の番号：0日曜〜6土曜）
+  var SIGN_RULERS = [2, 5, 3, 1, 0, 3, 5, 2, 4, 6, 6, 4];
+
+  function zodiacScore(moonLon, signIdx) {
+    var s = ((signIdx * 30 + 15 - moonLon) % 360 + 360) % 360;
+    var v = 0;
+    ZODIAC_ASPECTS.forEach(function (a) {
+      var dev = s - a[0];
+      v += a[1] * Math.exp(-dev * dev / (2 * ZODIAC_ORB * ZODIAC_ORB)) * (dev > 0 ? 1 : SEPARATING);
+    });
+    return v;
+  }
 
   var BIRTH_SIGN_YEARS = [1950, 2025];
 
@@ -310,10 +337,16 @@
     }).sort(function (a, b) { return a.rank - b.rank; });
 
     var moon = moonOf(d.year, d.month, d.day);
+    var byAngle = n >= dayNumber(ANGLE_FROM.year, ANGLE_FROM.month, ANGLE_FROM.day);
+    var weekday = mod(n + 1, 7);
     var zodiac = SIGNS.map(function (s, i) {
       var house = mod(moon.sign - i, 12) + 1;
-      return { sign: i, house: house, rank: RANKED_HOUSES.indexOf(house) + 1 };
-    }).sort(function (a, b) { return a.rank - b.rank; });
+      var houseScore = (11 - RANKED_HOUSES.indexOf(house)) / 11;
+      var ruler = byAngle && SIGN_RULERS[i] === weekday;
+      var score = byAngle ? houseScore + ANGLE_WEIGHT * zodiacScore(moon.longitude, i) + (ruler ? RULER_BONUS : 0) : houseScore;
+      return { sign: i, house: house, rulerDay: ruler, score: score };
+    }).sort(function (a, b) { return b.score - a.score || RANKED_HOUSES.indexOf(a.house) - RANKED_HOUSES.indexOf(b.house); });
+    zodiac.forEach(function (z, k) { z.rank = k + 1; z.method = byAngle ? "angle" : "house"; delete z.score; });
 
     return {
       date: { year: d.year, month: d.month, day: d.day, weekday: mod(n + 1, 7), dayNumber: n },
@@ -343,6 +376,8 @@
     FLIGHT_ORDER: FLIGHT_ORDER,
     RANKED_PALACES: RANKED_PALACES,
     RANKED_HOUSES: RANKED_HOUSES,
+    ANGLE_FROM: ANGLE_FROM,
+    SIGN_RULERS: SIGN_RULERS,
     sexagenaryName: sexagenaryName,
     dayNumber: dayNumber,
     addDays: addDays,
