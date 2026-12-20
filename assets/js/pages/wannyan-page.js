@@ -20,7 +20,10 @@
     var t = r.type, types = root.KaruteContent.seijuTypes;
     var el = types.ELEMENTS[r.element.name];
     var mates = root.KaruteEngines.wannyan.TYPES.filter(function (x) { return x.beastId === t.beastId && x !== t; });
-    var share = "わたしは「" + t.name + "」タイプでした！ #" + NAME + " https://emiri-uranai.com/wannyan/";
+    // シェア文：タイプ名・合言葉・チーム名入り。リンク先はタイプ別ページ（キャラ画像のOGPカードが出る）
+    var share = "わたしは「" + t.name + "」タイプ（" + t.group.name + "）でした" + (t.kind === "dog" ? "🐶" : "🐱")
+      + "\n合言葉は「" + t.motto + "」\nあなたは96タイプのどの子？ #" + NAME
+      + "\nhttps://emiri-uranai.com/wannyan/" + t.slug + "/";
     Karute.dom.clear(box);
     box.appendChild(h("section", { class: "card wn-card", "aria-labelledby": "wn-result-title" },
       h("div", { class: "wn-hero" },
@@ -42,10 +45,11 @@
         r.nearBoundary ? h("p", { class: "notice" }, "生まれた日が、時期や月の形の変わり目に近い日です。生まれた時刻によっては「" + r.neighbors.map(function (x) { return x.name; }).join("」「") + "」タイプの性質もあわせ持つかもしれません。") : null,
         r.precision === "estimated" ? h("p", { class: "kyusei-meta" }, "1800〜2100年以外の生まれは、天体の位置を推定で計算しています。") : null),
       h("div", { class: "wn-actions" },
-        h("a", { class: "btn", href: "https://line.me/R/share?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener" }, "LINEで結果を送る"),
-        h("a", { class: "btn btn-ghost", href: "https://x.com/intent/post?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener" }, "Xでシェア"),
+        h("a", { class: "btn", href: "https://line.me/R/share?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener", "data-track": "share_click", "data-target": "line", "data-position": "result" }, "LINEで結果を送る"),
+        h("a", { class: "btn btn-ghost", href: "https://x.com/intent/post?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener", "data-track": "share_click", "data-target": "x", "data-position": "result" }, "Xでシェア"),
         h("a", { class: "btn btn-ghost", href: t.slug + "/" }, "このタイプをくわしく見る"),
-        h("a", { class: "btn btn-ghost", href: "aisho/" }, "気になる人との相性を見る")),
+        h("a", { class: "btn btn-ghost", href: "aisho/" }, "気になる人との相性を見る"),
+        h("a", { class: "btn btn-ghost", href: "../seiju/" }, "星獣カルテ（" + t.beastName + "）でも見る")),
       h("p", { class: "wn-more" }, h("a", { href: "../powerstone/", "data-track": "related_click", "data-target": "powerstone", "data-position": "result" }, "同じ生年月日で、あなたの守護石（パワーストーン）も見る →")),
       h("h3", { class: "wn-subhead" }, t.group.name + "のなかま"),
       h("ul", { class: "wn-grid" }, mates.map(function (x) {

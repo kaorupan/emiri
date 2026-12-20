@@ -34,7 +34,8 @@
     var A = root.KaruteContent.wannyanAisho.build(r1, r2, root.KaruteContent.seijuTypes.PERIODS);
     var sv = root.KaruteContent.seiju && root.KaruteContent.seiju.buildSeijuCompatibilityView
       ? root.KaruteContent.seiju.buildSeijuCompatibilityView(root.KaruteEngines.seiju.calculateSeijuCompatibility(r1.input, r2.input)) : null;
-    var share = "わたし「" + r1.type.name + "」×あの人「" + r2.type.name + "」の相性は…「" + A.kind.title + "」でした！ #" + NAME + " https://emiri-uranai.com/wannyan/aisho/";
+    var share = "わたし「" + r1.type.name + "」（" + r1.type.group.name + "）×あの人「" + r2.type.name + "」（" + r2.type.group.name + "）の相性は…「" + A.kind.title + "」でした！"
+      + "\nあなたたちも占ってみて #" + NAME + "\nhttps://emiri-uranai.com/wannyan/aisho/";
     Karute.dom.clear(box);
     box.appendChild(h("section", { class: "card wn-card", "aria-labelledby": "wn-aisho-title" },
       h("div", { class: "wn-pair" }, personCard("あなた", r1.type, images), h("span", { class: "wn-pair-x", "aria-hidden": "true" }, "×"), personCard("お相手", r2.type, images)),
@@ -52,8 +53,10 @@
           return section(d.title, null, d.text || (d.list || []).join(" "));
         }) : null),
       h("div", { class: "wn-actions" },
-        h("a", { class: "btn", href: "https://line.me/R/share?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener" }, "LINEで結果を送る"),
-        h("a", { class: "btn btn-ghost", href: "https://x.com/intent/post?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener" }, "Xでシェア")),
+        h("a", { class: "btn", href: "https://line.me/R/share?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener", "data-track": "share_click", "data-target": "line", "data-position": "result" }, "LINEで結果を送る"),
+        h("a", { class: "btn btn-ghost", href: "https://x.com/intent/post?text=" + encodeURIComponent(share), target: "_blank", rel: "noopener", "data-track": "share_click", "data-target": "x", "data-position": "result" }, "Xでシェア"),
+        h("a", { class: "btn btn-ghost", href: "../" }, "自分のタイプを見る"),
+        h("a", { class: "btn btn-ghost", href: "../../seiju/aisho/" }, "星獣カルテの相性も見る")),
       h("p", { class: "kyusei-meta" }, NAME + "の相性は、月の形・生まれた時期・元素、そして星獣カルテのチームどうしの相性から読む、えみり独自のエンターテインメント占いです。点数ではなく、関係の傾向を言葉で表しています。")
     ));
     box.hidden = false;

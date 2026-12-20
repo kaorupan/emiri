@@ -80,7 +80,7 @@ def card(name, catch, seed, photo=None):
         img.paste(p, (x, y), mask)
         left, width = 480, W - 480 - 80
         nf = fit(name, "NotoSerifCJK-Bold.ttc", 72, width)
-        lines = wrap(catch, font("NotoSansCJK-Regular.ttc", 34), width)
+        lines = [ln for part in catch.split("\n") for ln in wrap(part, font("NotoSansCJK-Regular.ttc", 34), width)]
         d.text((left, 210), name, font=nf, fill=TEXT)
         d.line((left, 320, left + 120, 320), fill=GOLD, width=3)
         for i, line in enumerate(lines[:3]):
@@ -121,18 +121,29 @@ def main():
     conf = json.loads((ROOT / "tools/seo/sections.json").read_text())
     save(card("えみり", "登録不要の無料占いと、毎日の運勢の総合占いサイト", "default"), "default.jpg")
     for key, s in conf["sections"].items():
+        # catch のないセクション（関連リンク用に追加されたもの）と下層ページは対象外（共通画像を使う）
+        if "/" in key or not s.get("catch"):
+            continue
         save(card(s["name"], s["catch"], key), f"{key}.jpg")
     # わんにゃんのタイプ写真があれば、タイプごとの画像も
     photos = sorted((ROOT / "assets/img/wannyan").glob("*.webp")) if (ROOT / "assets/img/wannyan").exists() else []
     names = {}
     if photos:
         for f in (ROOT / "wannyan").glob("*/index.html"):
-            m = re.search(r"<h1>([^<｜]+)", f.read_text())
+            html = f.read_text()
+            m = re.search(r"<h1>([^<｜]+)", html)
             if m:
-                names[f.parent.name] = m.group(1)
+                # 合言葉（モットー）とチーム名もカードに入れる（シェアで中身が伝わるように）
+                motto = re.search(r'class="wn-motto">「([^」]+)」', html)
+                team = re.search(r'class="wn-team">([^（<]+)', html)
+                catch = "星のわんにゃん占い｜生年月日で96タイプの犬・猫にたとえる"
+                if motto:
+                    catch = f"「{motto.group(1)}」" + (f"\n{team.group(1).strip()}" if team else "")
+                names[f.parent.name] = (m.group(1), catch)
     for p in photos:
         if p.stem in names:
-            save(card(names[p.stem], "星のわんにゃん占い｜生年月日で96タイプの犬・猫にたとえる", p.stem, photo=p), f"wannyan-{p.stem}.jpg")
+            name, catch = names[p.stem]
+            save(card(name, catch, p.stem, photo=p), f"wannyan-{p.stem}.jpg")
     print(f"OGP画像：{len(conf['sections']) + 1 + len(photos)}枚")
 
 

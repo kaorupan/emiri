@@ -76,3 +76,26 @@ test("わんにゃん相性ページがある", () => {
   assert.match(html, /id="wannyan-aisho-form"/);
   assert.match(html, /wannyan-aisho-page\.js/);
 });
+
+test("シェア導線：タイプ別OGP（キャラ画像）とシェア文（タイプ名・合言葉・チーム名）", () => {
+  for (const t of W.TYPES) {
+    const html = fs.readFileSync(path.join(ROOT, "wannyan", t.slug, "index.html"), "utf8");
+    // OGPはタイプ別のキャラ画像カード（tools/seo/ogp.py が作る）
+    assert.ok(html.includes(`<meta property="og:image" content="https://emiri-uranai.com/assets/img/ogp/wannyan-${t.slug}.jpg">`), t.slug);
+    assert.ok(fs.existsSync(path.join(ROOT, "assets/img/ogp", `wannyan-${t.slug}.jpg`)), t.slug);
+    // シェア欄：LINE/X、リンク先はタイプ別ページ、文面に合言葉とチーム名
+    const m = html.match(/line\.me\/R\/share\?text=([^"]+)"/);
+    assert.ok(m, t.slug);
+    const text = decodeURIComponent(m[1]);
+    assert.ok(text.includes(t.name) && text.includes(t.motto) && text.includes(t.group.name), t.slug);
+    assert.ok(text.includes(`https://emiri-uranai.com/wannyan/${t.slug}/`), t.slug);
+    assert.ok(html.includes("x.com/intent/post"), t.slug);
+    // 回遊：相性と星獣カルテ
+    assert.ok(html.includes('href="../aisho/"') && html.includes('href="../../seiju/"'), t.slug);
+  }
+  // 診断結果のシェア文も同じ形（タイプ別ページへリンク）で、星獣カルテへの回遊がある
+  const page = fs.readFileSync(path.join(ROOT, "assets/js/pages/wannyan-page.js"), "utf8");
+  assert.match(page, /合言葉は/);
+  assert.match(page, /wannyan\/" \+ t\.slug/);
+  assert.match(page, /\.\.\/seiju\//);
+});

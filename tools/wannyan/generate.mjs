@@ -49,8 +49,13 @@ export function picture(t, up, size = "lg") {
 
 const birthText = (t) => `${t.period.name}（${t.period.range}）に、${t.moon.name}（${t.moon.age}）のころ生まれた人`;
 
+// シェア文（診断結果ページ assets/js/pages/wannyan-page.js と同じ形。タイプ名・合言葉・チーム名入りで、
+// リンク先はタイプ別ページ＝キャラ画像のOGPカードが出る）
+const shareText = (t) => `わたしは「${t.name}」タイプ（${t.group.name}）でした${emoji(t)}\n合言葉は「${t.motto}」\nあなたは96タイプのどの子？ #${NAME}\nhttps://emiri-uranai.com/wannyan/${t.slug}/`;
+
 function typePage(t) {
   const rel = `wannyan/${t.slug}/`;
+  const share = encodeURIComponent(shareText(t));
   const mates = W.TYPES.filter((x) => x.beastId === t.beastId && x !== t);
   const same = W.TYPES.filter((x) => x.kind === t.kind && x.beastId !== t.beastId && (x.moon.id === t.moon.id || x.period.id === t.period.id)).slice(0, 6);
   const body = `<main id="main" class="wrap-narrow">
@@ -70,6 +75,17 @@ function typePage(t) {
       <p class="wn-motto">「${esc(t.motto)}」</p>
       <p class="wn-team">${esc(t.group.name)}（${esc(t.beastName)}のなかま）</p>
     </div>
+  </section>
+
+  <section class="card wn-share" aria-labelledby="wn-share-title">
+    <h2 id="wn-share-title" class="wn-share-title">この結果を友だちに送る</h2>
+    <p>「${esc(t.name)}」タイプだった人は、合言葉「${esc(t.motto)}」と一緒に送って、友だちは96タイプのどの子か比べてみよう。</p>
+    <div class="wn-actions">
+      <a class="btn" href="https://line.me/R/share?text=${share}" target="_blank" rel="noopener" data-track="share_click" data-target="line" data-position="type">LINEで結果を送る</a>
+      <a class="btn btn-ghost" href="https://x.com/intent/post?text=${share}" target="_blank" rel="noopener" data-track="share_click" data-target="x" data-position="type">Xでシェア</a>
+      <a class="btn btn-ghost" href="../">自分のタイプを調べる</a>
+    </div>
+    <p class="wn-more"><a href="../aisho/">気になる人との相性を占う →</a>　<a href="../../seiju/">星獣カルテ（${esc(t.beastName)}）も見る →</a></p>
   </section>
 
   <section class="card prose" aria-labelledby="wn-persona-title">
@@ -123,7 +139,7 @@ ${same.map((x) => `      <li><a href="../${x.slug}/">${picture(x, "../../", "sm"
 `;
   write(rel, head(rel, `${t.name}タイプの性格・恋愛・仕事｜${NAME}｜えみり`,
     `${NAME}の「${t.name}」タイプ。${t.persona.slice(0, 60)}…性格・強み・恋愛・仕事と、このタイプになる生まれ方を紹介します。`,
-    `${t.name}タイプ｜${NAME}`, `「${t.motto}」${t.name}タイプの性格と恋愛・仕事。`, 2) + body + foot(2));
+    `${t.name}タイプ｜${NAME}`, `「${t.motto}」${t.name}タイプ（${t.group.name}）の性格と恋愛・仕事。あなたは96タイプのどの子？`, 2) + body + foot(2));
 }
 
 function indexPage() {
