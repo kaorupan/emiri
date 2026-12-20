@@ -99,3 +99,25 @@ test("シェア導線：タイプ別OGP（キャラ画像）とシェア文（�
   assert.match(page, /wannyan\/" \+ t\.slug/);
   assert.match(page, /\.\.\/seiju\//);
 });
+
+test("チーム別コラム：12チームに過ごし方とリフレッシュがあり、ページに出る", () => {
+  const data = require("../assets/js/content/wannyan-data.js");
+  const groups = Object.values(data.GROUPS);
+  assert.equal(groups.length, 12);
+  assert.equal(new Set(groups.map((g) => g.life)).size, 12);
+  assert.equal(new Set(groups.map((g) => g.refresh)).size, 12);
+  for (const g of groups) {
+    assert.ok(g.life.length >= 100, g.name + " life");
+    assert.ok(g.refresh.length >= 80, g.name + " refresh");
+  }
+  const idx = fs.readFileSync(path.join(ROOT, "wannyan/index.html"), "utf8");
+  for (const g of groups) assert.ok(idx.includes(g.life), g.name);
+  for (const t of W.TYPES) {
+    const html = fs.readFileSync(path.join(ROOT, "wannyan", t.slug, "index.html"), "utf8");
+    assert.ok(html.includes(t.group.life) && html.includes(t.group.refresh), t.slug);
+    assert.ok(html.includes("つまずいたときのリフレッシュ"), t.slug);
+  }
+  const page = fs.readFileSync(path.join(ROOT, "assets/js/pages/wannyan-page.js"), "utf8");
+  assert.match(page, /group\.life/);
+  assert.match(page, /group\.refresh/);
+});

@@ -123,6 +123,10 @@ function typePage(t) {
     <p class="eyebrow">TEAM</p>
     <h2 id="wn-team-title">${esc(t.group.name)}のなかま</h2>
     <p>${esc(t.group.desc)}同じチームの8タイプは、えみりのオリジナル占い「<a href="../../seiju/">星獣カルテ</a>」では「${esc(t.beastName)}」にあたります。</p>
+    <h3 class="wn-subhead">${esc(t.group.name)}の過ごし方</h3>
+    <p>${esc(t.group.life)}</p>
+    <h3 class="wn-subhead">つまずいたときのリフレッシュ</h3>
+    <p>${esc(t.group.refresh)}</p>
     <ul class="wn-grid">
 ${mates.map((x) => `      <li><a href="../${x.slug}/">${picture(x, "../../", "sm")}<span>${esc(x.name)}</span></a></li>`).join("\n")}
     </ul>
@@ -215,6 +219,7 @@ function indexPage() {
     <h2 id="wn-all-title">96タイプの一覧</h2>
 ${teams.map((tm) => `    <h3 class="wn-team-head">${esc(tm.group.name)} <small>${esc(tm.beast)}のなかま</small></h3>
     <p class="wn-team-desc">${esc(tm.group.desc)}</p>
+    <p class="wn-team-desc"><strong>過ごし方：</strong>${esc(tm.group.life)}</p>
     <ul class="wn-grid">
 ${tm.list.map((x) => `      <li><a href="${x.slug}/">${picture(x, "../", "sm")}<span>${esc(x.name)}</span></a></li>`).join("\n")}
     </ul>`).join("\n")}

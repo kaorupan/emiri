@@ -27,7 +27,7 @@ test("用語の一覧の数", () => {
   assert.equal(count(read("horoscope")), 12 + 4 + 3);
   assert.equal(count(read("shibi")), 12 + 14 + 4 + 5);
   assert.equal(count(read("jyotish")), 12 + 27 + 9 + 8);
-  assert.equal(count(read("seiju")), 4 + 3 + 12);
+  assert.equal(count(read("seiju")), 4 + 3 + 12 + 3); // 季節・月のリズム・12星獣・FAQ
   assert.equal(count(read("koyomi")), 3 + 5 + 24 + 6);
 });
 
@@ -36,4 +36,11 @@ test("鑑定の文章データと同じ内容（例：タロットの愚者、�
   assert.ok(read("tarot").includes(deck.CARDS[0].upright));
   const sk = require("../assets/js/content/shukuyo-text.js");
   assert.ok(read("shukuyo").includes(sk.SHUKU["觜宿"].keyword));
+});
+
+test("星獣カルテ解説：計算の根拠と読み方・FAQがある", () => {
+  const html = read("seiju");
+  for (const t of ["計算の根拠", "立春の315°", "日本時間のその日の終わり", "1800〜2100年", "結果の読み方", "よくある質問", "成長のヒント："]) {
+    assert.ok(html.includes(t), t);
+  }
 });
