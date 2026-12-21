@@ -211,6 +211,13 @@ ${view.moonFeature.tip ? `      <p class="daily-advice"><b>ひとこと</b>${esc
     <p><a href="${prefix}suhijutsu/">生年月日で、数秘術のカルテを見る →</a></p>
   </section>
 
+  <section class="card" aria-labelledby="daily-wannyan-title">
+    <p class="eyebrow">ORIGINAL</p>
+    <h2 id="daily-wannyan-title">星のわんにゃん占い</h2>
+    <p>今日の運勢は星座や生まれ年ごとの流れです。生年月日から、あなたを96タイプの犬・猫にたとえるえみりのオリジナル占い「星のわんにゃん占い」では、性格・恋愛・仕事の傾向と、相手との相性まで見られます。</p>
+    <p><a href="${prefix}wannyan/">星のわんにゃん占いで、自分のタイプを見る →</a></p>
+  </section>
+
   <section class="feature-box premium-teaser" aria-labelledby="daily-premium-title">
     <p class="eyebrow">PREMIUM READING</p>
     <h2 id="daily-premium-title">あなただけの鑑定書</h2>
