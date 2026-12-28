@@ -459,6 +459,13 @@ function indexPage(latestView, dates) {
     <p><a class="btn" href="${latestView.iso}/">${esc(latestView.dateText)}の運勢を見る</a></p>
   </section>
 
+  <section class="card" aria-labelledby="daily-hub-wannyan-title">
+    <p class="eyebrow">ORIGINAL</p>
+    <h2 id="daily-hub-wannyan-title">星のわんにゃん占い</h2>
+    <p>今日の運勢は星座や生まれ年ごとの流れです。生年月日から、あなたを96タイプの犬・猫にたとえるえみりのオリジナル占い「星のわんにゃん占い」では、性格・恋愛・仕事の傾向と、相手との相性まで見られます。</p>
+    <p><a href="../wannyan/">星のわんにゃん占いで、自分のタイプを見る →</a></p>
+  </section>
+
   <section class="section" aria-labelledby="daily-archive-title">
     <h2 id="daily-archive-title">過去の運勢</h2>
 ${archive}
