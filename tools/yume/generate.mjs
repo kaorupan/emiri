@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import editorial from "./editorial.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 // カテゴリの並び順。data/<id>.mjs がカテゴリ本体。
@@ -70,10 +71,15 @@ const FOOT = TEMPLATE.slice(TEMPLATE.indexOf("<footer"));
 const foot = (depth) => (depth === 1 ? FOOT.replace(/"\.\.\/\.\.\//g, '"../') : FOOT);
 
 function entryPage(e) {
+  const edit = editorial[e.slug];
+  if (edit) {
+    if (edit.details.length !== e.variants.length || edit.extraRelated.some((s) => !bySlug.has(s))) throw new Error("editorial: " + e.slug);
+    e = { ...e, ...edit, variants: e.variants.map((v,i) => [v[0],edit.details[i]]), related: [...new Set(e.related.concat(edit.extraRelated))] };
+  }
   const rel = `yume/${e.slug}/`;
   const word = e.word;
-  const title = `${yumeName(word)}の意味【夢占い】${e.variants.slice(0, 2).map((v) => v[0]).join("・")}など｜えみり`;
-  const desc = `${yumeName(word)}の意味を夢占いで解説。${e.summary}${e.variants.map((v) => v[0]).slice(0, 3).join("、")}など、${e.variants.length}の場面ごとの意味とアドバイスを紹介します。`;
+  const title = e.title || `${yumeName(word)}の意味【夢占い】${e.variants.slice(0, 2).map((v) => v[0]).join("・")}など｜えみり`;
+  const desc = edit ? e.summary : `${yumeName(word)}の意味を夢占いで解説。${e.summary}${e.variants.map((v) => v[0]).slice(0, 3).join("、")}など、${e.variants.length}の場面ごとの意味とアドバイスを紹介します。`;
   const related = e.related.map((s) => bySlug.get(s)).filter((r) => r && r.slug !== e.parent);
   const parent = e.parent ? bySlug.get(e.parent) : null;
   const children = childrenOf(e.slug);
@@ -177,7 +183,7 @@ ${sameCat.map((r) => `      <li><a href="../${r.slug}/">${esc(yumeName(r.word))}
 `;
   const dir = path.join(ROOT, "yume", e.slug);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), head(rel, title, desc, `${yumeName(word)}の意味｜夢占い｜えみり`, e.summary, 2) + body + foot(2));
+  fs.writeFileSync(path.join(dir, "index.html"), head(rel, title, desc, edit ? title : `${yumeName(word)}の意味｜夢占い｜えみり`, e.summary, 2) + body + foot(2));
 }
 
 function indexPage() {
