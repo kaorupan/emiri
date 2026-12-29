@@ -405,3 +405,10 @@ img { max-width: 100%; }
 .share-line { background: #06c755; border-color: #06c755; color: #fff !important; }
 .share-x { background: #000; border-color: #444; color: #fff !important; }
 .share-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* 今日の自分の運勢：データ入力なし・日次生成と連動 */
+.today-picker { margin-top: 16px; }
+.today-picker > p { margin: 6px 0; font-size: 13px; }
+.today-picker-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; }
+.today-picker-grid a { display: flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+.today-picker-grid a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

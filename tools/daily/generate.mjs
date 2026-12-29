@@ -482,6 +482,15 @@ ${archive}
   });
 }
 
+function todayPicker(view) {
+  const order = {
+    "daily-zodiac": ["aries", "taurus", "gemini", "cancer", "leo", "virgo", "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces"],
+    "daily-kyusei": Array.from({ length: 9 }, (_, i) => "star-" + (i + 1))
+  };
+  const one = (label, items, group) => `<details class="fold"><summary><h3>${esc(label)}から探す</h3></summary><ul class="today-picker-grid">${[...items].sort((a,b) => order[group].indexOf(a.id) - order[group].indexOf(b.id)).map(it => `<li><a href="unsei/${esc(view.iso)}/#${group}-${esc(it.id)}">${esc(it.name)}</a></li>`).join("")}</ul></details>`;
+  return `<div class="today-picker"><p><b>今日の自分の運勢を探す</b></p><p>あなたの星座や本命星を選ぶと、今日のひとことへ移動します。</p>${one("12星座",view.zodiac,"daily-zodiac")}${one("九星気学",view.kyusei,"daily-kyusei")}<p><a href="kyusei/">本命星がわからない方はこちら</a></p><p>気になったヒントから、小さな行動をひとつ選んでみましょう。順位は未来を保証するものではありません。</p><p><a href="wannyan/">生年月日から自分の傾向を知る：星のわんにゃん占い（えみりオリジナル）</a></p></div>`;
+}
+
 function topSection(view) {
   const chips = (items) => items.slice(0, 3).map((it) => `<li><span>${it.rank}位</span>${esc(it.name)}</li>`).join("");
   return `<!-- daily:start -->
@@ -494,6 +503,7 @@ function topSection(view) {
         <div><h3>九星気学</h3><ol>${chips(view.kyusei)}</ol></div>
         <div><h3>12星座</h3><ol>${chips(view.zodiac)}</ol></div>
       </div>
+      ${todayPicker(view)}
     </div>
     <ul class="today-links">
       <li><a href="unsei/${view.iso}/"><span class="today-icon" aria-hidden="true">🌙</span><span><b>今日の運勢ランキングを見る</b><small>九星・12星座の全順位と、今日の暦</small></span></a></li>

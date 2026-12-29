@@ -11,6 +11,8 @@
 
 .daily-rank { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .daily-rank-item { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #110c18; }
+/* 固定ヘッダー（60px以上、折返し余裕を含む）で運勢の見出しを隠さない。600px以下は通常のスクロール。 */
+@media (min-width: 601px) { .daily-rank-item { scroll-margin-top: 112px; } }
 .daily-rank-item.is-top { border-color: #8b6c32; background: radial-gradient(circle at top left, #59401d40, transparent 60%), #120d14; }
 .daily-rank-no { margin: 0; text-align: center; color: var(--muted); font-size: 12px; }
 .daily-rank-no span { display: block; font: 700 30px/1.1 var(--serif); color: var(--text); }
