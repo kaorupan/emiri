@@ -16,6 +16,50 @@
       h("span", { class: "wn-ph-name" }, t.breed));
   }
 
+  var today = root.KaruteContent.wannyanToday;
+  function storage() { try { return root.localStorage; } catch (e) { return null; } }
+  function hintNode(slug) {
+    var tip = today.hintFor(slug);
+    return h("div", { class: "wn-hint" },
+      h("p", { class: "wn-hint-date" }, tip.date + "（" + tip.weekday + "）日本時間"),
+      h("p", { class: "wn-hint-type" }, tip.name + " · " + tip.group),
+      h("p", { class: "wn-hint-action" }, tip.action));
+  }
+  function showSaved() {
+    if (!today) return;
+    var body = document.getElementById("wn-today-body");
+    if (!body) return;
+    var slug = today.loadType(storage());
+    var status = document.getElementById("wn-today-status");
+    Karute.dom.clear(body);
+    if (!slug) {
+      body.appendChild(h("p", null, "まだタイプを保存していません。診断結果から任意で保存すると、次回ここから読めます。"));
+      body.appendChild(h("a", { href: "#wannyan-form" }, "自分のタイプを診断する ↓"));
+      return;
+    }
+    body.appendChild(hintNode(slug));
+    var clear = h("button", { type: "button", class: "btn btn-ghost", onclick: function () {
+      var ok = today.clearType(storage());
+      status.textContent = ok ? "保存したタイプを消しました。" : "保存を解除できませんでした。ブラウザの設定をご確認ください。";
+      if (ok) { showSaved(); status.focus(); }
+    } }, "保存したタイプを消す");
+    body.appendChild(h("div", { class: "wn-actions" }, h("a", { class: "btn btn-ghost", href: slug + "/" }, "タイプをくわしく見る"), clear));
+  }
+  function resultHint(t) {
+    var status = h("p", { role: "status", class: "wn-type-status" });
+    var save = h("button", { type: "button", class: "btn btn-ghost", onclick: function () {
+      var ok = today.saveType(storage(), t.slug);
+      status.textContent = ok ? "タイプだけを保存しました。次回は上の「わたしの今日のヒント」から読めます。" : "このブラウザではタイプを保存できませんでした。診断結果はこのまま読めます。";
+      if (ok) showSaved();
+    } }, "このタイプだけを端末に保存");
+    return h("section", { class: "wn-today-inline", "aria-labelledby": "wn-result-tip-title" },
+      h("h3", { id: "wn-result-tip-title" }, "今日の小さな行動ヒント"),
+      hintNode(t.slug), h("p", { class: "wn-hint-note" }, "同じチームの8タイプに共通する、曜日ごとの行動例です。未来を予測するものではありません。合わなければ無理に試さなくて大丈夫。"),
+      h("div", { class: "wn-actions" }, save, h("a", { class: "btn btn-ghost", href: "#wn-today" }, "保存タイプを確認・解除")),
+      h("p", { class: "wn-hint-note" }, "生年月日ではなくタイプIDだけをこのブラウザに任意保存します。"),
+      status);
+  }
+
   function render(box, r, images) {
     var t = r.type, types = root.KaruteContent.seijuTypes;
     var el = types.ELEMENTS[r.element.name];
@@ -33,6 +77,7 @@
           h("h2", { id: "wn-result-title", class: "wn-name" }, "あなたは「" + t.name + "」タイプ"),
           h("p", { class: "wn-motto" }, "「" + t.motto + "」"),
           h("p", { class: "wn-team" }, t.group.name + "（" + t.beastName + "のなかま）"))),
+      today ? resultHint(t) : null,
       h("div", { class: "prose" },
         h("h3", null, "性格"), h("p", null, t.persona),
         h("h3", null, "強み"), h("p", null, t.strength),
@@ -69,6 +114,10 @@
     var form = document.getElementById("wannyan-form");
     var box = document.getElementById("wannyan-result");
     if (!form || !box) return;
+    showSaved();
+    root.addEventListener("pageshow", showSaved);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) showSaved(); });
+    root.addEventListener("storage", function (e) { if (today && (e.key === today.KEY || e.key === null)) showSaved(); });
     var images = (box.getAttribute("data-images") || "").split(",").filter(Boolean);
     var field = Karute.BirthDateField.mount(form.querySelector("[data-birthdate='wannyan']"), { idPrefix: "wannyan", legend: "あなたの生年月日", useProfile: true });
     form.addEventListener("submit", function (e) {

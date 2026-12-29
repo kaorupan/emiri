@@ -488,7 +488,7 @@ function todayPicker(view) {
     "daily-kyusei": Array.from({ length: 9 }, (_, i) => "star-" + (i + 1))
   };
   const one = (label, items, group) => `<details class="fold"><summary><h3>${esc(label)}から探す</h3></summary><ul class="today-picker-grid">${[...items].sort((a,b) => order[group].indexOf(a.id) - order[group].indexOf(b.id)).map(it => `<li><a href="unsei/${esc(view.iso)}/#${group}-${esc(it.id)}">${esc(it.name)}</a></li>`).join("")}</ul></details>`;
-  return `<div class="today-picker"><p><b>今日の自分の運勢を探す</b></p><p>あなたの星座や本命星を選ぶと、今日のひとことへ移動します。</p>${one("12星座",view.zodiac,"daily-zodiac")}${one("九星気学",view.kyusei,"daily-kyusei")}<p><a href="kyusei/">本命星がわからない方はこちら</a></p><p>気になったヒントから、小さな行動をひとつ選んでみましょう。順位は未来を保証するものではありません。</p><p><a href="wannyan/">生年月日から自分の傾向を知る：星のわんにゃん占い（えみりオリジナル）</a></p></div>`;
+  return `<div class="today-picker"><p><b>今日の自分の運勢を探す</b></p><p>あなたの星座や本命星を選ぶと、今日のひとことへ移動します。</p>${one("12星座",view.zodiac,"daily-zodiac")}${one("九星気学",view.kyusei,"daily-kyusei")}<p><a href="kyusei/">本命星がわからない方はこちら</a></p><p>気になったヒントから、小さな行動をひとつ選んでみましょう。順位は未来を保証するものではありません。</p><p><a href="wannyan/#wn-today">星のわんにゃん占い：わたしの今日のヒント（保存タイプで再訪）</a></p></div>`;
 }
 
 function topSection(view) {

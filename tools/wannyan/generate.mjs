@@ -148,7 +148,7 @@ ${same.map((x) => `      <li><a href="../${x.slug}/">${picture(x, "../../", "sm"
 
 function indexPage() {
   const rel = "wannyan/";
-  const scripts = ["core/date.js", "core/dom.js", "core/profile.js", "core/birthdate-field.js", "core/astro.js", "engines/seiju.js", "content/seiju-data.js", "content/seiju-types.js", "content/wannyan-data.js", "engines/wannyan.js", "pages/wannyan-page.js"]
+  const scripts = ["core/date.js", "core/dom.js", "core/profile.js", "core/birthdate-field.js", "core/astro.js", "engines/seiju.js", "content/seiju-data.js", "content/seiju-types.js", "content/wannyan-data.js", "engines/wannyan.js", "content/wannyan-today.js", "pages/wannyan-page.js"]
     .map((s) => `<script defer src="../assets/js/${s}"></script>`).join("\n");
   const teams = [];
   for (const t of W.TYPES) { const last = teams[teams.length - 1]; if (!last || last.id !== t.beastId) teams.push({ id: t.beastId, group: t.group, beast: t.beastName, list: [t] }); else last.list.push(t); }
@@ -170,6 +170,15 @@ function indexPage() {
       <li class="badge">生年月日だけ</li>
       <li class="badge">犬48・猫48</li>
     </ul>
+  </section>
+
+  <section class="card prose" id="wn-today" aria-labelledby="wn-today-title">
+    <p class="eyebrow">MY DAILY HINT</p>
+    <h2 id="wn-today-title">わたしの今日のヒント</h2>
+    <p>12チームの性格をもとにした曜日ごとの小さな行動例です。毎週同じ7つのヒントが巡ります。未来予測ではなく、自分のペースでできることを選ぶために使ってください。</p>
+    <p class="wn-hint-note">診断結果からタイプだけを保存できます（任意）。この機能で生年月日を保存・送信することはありません。</p>
+    <div id="wn-today-body"><p>診断すると、今日のヒントも表示されます。</p></div>
+    <p id="wn-today-status" role="status" tabindex="-1"></p>
   </section>
 
   <form id="wannyan-form" class="card" novalidate>

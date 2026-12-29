@@ -46,3 +46,13 @@
 .wn-share-title { font-size: 17px; margin: 0 0 6px; }
 .wn-share p { margin: 0; }
 .wn-more { margin-top: 12px !important; }
+
+/* 12チームの行動例。深い固定ヘッダーを避け、操作を明瞭にする。 */
+#wn-today, #wannyan-form { scroll-margin-top: 120px; }
+.wn-today-inline { margin: 20px 0; padding: 16px; border: 1px solid rgba(231, 197, 104, .55); border-radius: 14px; }
+.wn-hint-date, .wn-hint-note { font-size: 14px; color: var(--muted); }
+.wn-hint-type { font-weight: 700; color: var(--gold); }
+.wn-hint-action { font-family: var(--serif); font-size: 19px; line-height: 1.65; }
+.wn-type-status { min-height: 1.3em; }
+#wn-today .btn, .wn-today-inline .btn { min-height: 44px; }
+#wn-today a:focus-visible, #wn-today button:focus-visible, .wn-today-inline a:focus-visible, .wn-today-inline button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
